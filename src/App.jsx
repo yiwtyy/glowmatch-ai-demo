@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   buildRecommendation,
   guides,
@@ -7,27 +8,85 @@ import {
   skinTones,
 } from './data/recommendations';
 import ProductRecommendations from './components/ProductRecommendations';
+import HeroLuxuryStillLife from './components/HeroLuxuryStillLife';
 
 const STEPS = ['肤色', '风格', '场景', '方案'];
+const heroEase = [0.23, 0.86, 0.39, 0.96];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.9,
+      delay,
+      ease: heroEase,
+    },
+  }),
+};
+
+const ctaIn = {
+  hidden: { opacity: 0, y: 18, scale: 0.96 },
+  visible: (delay = 0) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.82,
+      delay,
+      ease: heroEase,
+    },
+  }),
+};
+
+const heroVisualIn = {
+  hidden: { opacity: 0, x: 42, rotate: 2 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    rotate: 0,
+    transition: {
+      duration: 1.2,
+      delay: 0.45,
+      ease: heroEase,
+    },
+  },
+};
 
 function Icon({ name, size = 22 }) {
-  const paths = {
-    sparkle: <><path d="M12 2l1.7 5.1L19 9l-5.3 1.9L12 16l-1.7-5.1L5 9l5.3-1.9L12 2Z"/><path d="M5 15l.9 2.6L9 19l-3.1 1.4L5 23l-.9-2.6L1 19l3.1-1.4L5 15Z"/></>,
-    arrow: <><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></>,
-    back: <><path d="m15 18-6-6 6-6"/></>,
-    heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.7-7.5a5.5 5.5 0 0 0 1.1-8.9Z"/>,
-    book: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></>,
-    refresh: <><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8"/><path d="M20 3v5h-5"/></>,
-    close: <><path d="m18 6-12 12"/><path d="m6 6 12 12"/></>,
-    check: <path d="m20 6-11 11-5-5"/>,
-    home: <><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></>,
-    compass: <><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/></>,
-    user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+  const drawings = {
+    sparkle: <><path d="M12 3c.7 4.6 2.5 7 7 8c-4.5 1-6.3 3.4-7 8c-.7-4.6-2.5-7-7-8c4.5-1 6.3-3.4 7-8Z"/><path d="M5 4c.2 1.8.9 2.7 2.6 3.1C5.9 7.5 5.2 8.4 5 10c-.3-1.6-1-2.5-2.6-2.9C4 6.7 4.7 5.8 5 4Z"/></>,
+    arrow: <><path d="M4 13c5-1 10-1 16-2"/><path d="m15 7 5 4-4 6"/></>,
+    back: <><path d="M20 12c-6 0-11 .2-16 1"/><path d="m9 7-5 6 6 4"/></>,
+    heart: <path d="M12 20C9 16 3 13 4 8c.7-3.8 5.5-4.2 8-.5c2.5-3.7 7.3-3.3 8 .5c1 5-5 8-8 12Z"/>,
+    book: <><path d="M4 5c3-1 5-.3 8 2c3-2.3 5-3 8-2v14c-3-1-5-.3-8 2c-3-2.3-5-3-8-2Z"/><path d="M12 7v14"/></>,
+    refresh: <><path d="M19 9c-2-5-9-6-13-2c-4 4-2 11 3 13c4 1 8-1 10-4"/><path d="m15 7 4 2 1-4"/></>,
+    close: <><path d="M6 6c4 4 8 8 12 12"/><path d="M18 6c-4 4-8 8-12 12"/></>,
+    check: <path d="M4 12c2 2 4 4 6 6c3-5 6-9 10-13"/>,
+    home: <><path d="m3 12 9-8 9 8"/><path d="M6 11v9h12v-9"/><path d="M10 20v-6h4v6"/></>,
+    compass: <><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></>,
+    user: <><circle cx="12" cy="9" r="4"/><path d="M5 21c.8-5 3-7 7-7s6.2 2 7 7"/></>,
   };
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {paths[name]}
+    <svg className={`doodle-icon doodle-icon-${name}`} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      {drawings[name] || drawings.sparkle}
     </svg>
+  );
+}
+
+function DecorativeFrame() {
+  return (
+    <div className="decorative-frame" aria-hidden="true">
+      <span className="frame-mark frame-star-one">✦</span>
+      <span className="frame-mark frame-star-two">✧</span>
+      <span className="frame-mark frame-heart">♡</span>
+      <span className="frame-mark frame-flower">✿</span>
+      <span className="frame-mark frame-moon">☾</span>
+      <span className="frame-dots"><i/><i/><i/></span>
+      <span className="frame-wave">〰 〰 〰</span>
+      <span className="frame-spiral">@</span>
+    </div>
   );
 }
 
@@ -35,7 +94,7 @@ function Brand({ onClick }) {
   return (
     <button className="brand" type="button" onClick={onClick} aria-label="返回首页">
       <span className="brand-mark"><Icon name="sparkle" size={17} /></span>
-      <span>GlowMatch <b>AI</b><small>beauty locket</small></span>
+      <span>GlowMatch <b>AI</b><small>BEAUTY MATCH</small></span>
     </button>
   );
 }
@@ -78,10 +137,12 @@ function Progress({ current }) {
 }
 
 function HomePage({ navigate }) {
+  const shouldReduceMotion = useReducedMotion();
+  const initialHeroState = shouldReduceMotion ? false : 'hidden';
   const features = [
-    { icon: '◐', title: '精准肤色适配', text: '覆盖冷暖黄皮与橄榄皮' },
-    { icon: '✦', title: '场景化推荐', text: '通勤、约会、拍照都适配' },
-    { icon: '♡', title: '新手友好', text: '配色清晰，不容易出错' },
+    { title: '精准肤色适配', text: '覆盖冷暖黄皮与橄榄皮' },
+    { title: '场景化推荐', text: '通勤、约会、拍照都适配' },
+    { title: '新手友好', text: '配色清晰，不容易出错' },
   ];
   const entries = [
     { tag: '热门', title: '黄皮友好推荐', text: '显白不显土的本命色', color: 'peach', art: 'lip' },
@@ -111,67 +172,91 @@ function HomePage({ navigate }) {
     <div className="home-page page-enter">
       <section className="hero">
         <div className="hero-copy">
-          <div className="hero-eyebrow">
-            <span>LUCKY BEAUTY NOTE</span>
+          <motion.div
+            className="hero-eyebrow"
+            variants={fadeUp}
+            initial={initialHeroState}
+            animate="visible"
+            custom={0}
+          >
+            <span>DISCOVER YOUR BEAUTY MATCH</span>
             <i />
-            <small>find your daily charm</small>
-          </div>
-          <div className="ai-pill"><Icon name="sparkle" size={15}/> 个性化智能配色</div>
-          <h1 className="handwritten-title hero-title-handwritten">
-            <span className="title-line">找到你的</span>
-            <span className="title-line romance-line">Lucky Glow</span>
+            <small>personalized makeup edit</small>
+          </motion.div>
+          <motion.div
+            className="ai-pill"
+            variants={fadeUp}
+            initial={initialHeroState}
+            animate="visible"
+            custom={0.1}
+          >
+            <Icon name="sparkle" size={15}/> 个性化智能配色
+          </motion.div>
+          <h1 className="hero-title luxury-hero-title">
+            <motion.span
+              className="title-line"
+              variants={fadeUp}
+              initial={initialHeroState}
+              animate="visible"
+              custom={0.25}
+            >
+              EXPLORE
+            </motion.span>
+            <motion.span
+              className="title-line romance-line"
+              variants={fadeUp}
+              initial={initialHeroState}
+              animate="visible"
+              custom={0.42}
+            >
+              YOUR BEAUTY
+            </motion.span>
           </h1>
-          <p>AI 根据你的肤色、妆容风格与使用场景，为你生成专属彩妆搭配。</p>
-          <button className="primary-button" onClick={() => navigate('skin')}>
+          <motion.p
+            className="hero-subtitle"
+            variants={fadeUp}
+            initial={initialHeroState}
+            animate="visible"
+            custom={0.6}
+          >
+            AI 根据你的肤色、妆容风格与使用场景，为你生成专属彩妆搭配
+          </motion.p>
+          <motion.button
+            className="primary-button"
+            onClick={() => navigate('skin')}
+            variants={ctaIn}
+            initial={initialHeroState}
+            animate="visible"
+            custom={0.78}
+          >
             <span>开始我的妆容测试</span> <Icon name="arrow" size={19}/>
-          </button>
-          <div className="micro-proof">
-            <span className="avatar-stack"><i>🌸</i><i>✨</i><i>💗</i></span>
+          </motion.button>
+          <motion.div
+            className="micro-proof"
+            variants={fadeUp}
+            initial={initialHeroState}
+            animate="visible"
+            custom={0.95}
+          >
+            <span className="avatar-stack"><i /><i /><i /></span>
             <span><b>12,680+</b> 女生已经找到本命色</span>
-          </div>
+          </motion.div>
         </div>
-        <div className="hero-visual" aria-label="AI 美妆配色预览">
-          <div className="scrap-shadow scrap-shadow-one" />
-          <div className="scrap-shadow scrap-shadow-two" />
-          <div className="scrap-poster">
-            <span className="poster-tape tape-one" />
-            <span className="poster-tape tape-two" />
-            <div className="poster-heading">
-              <small>MY MAKEUP DIARY · 2026</small>
-              <b>Lucky Glow</b>
-              <em>beauty locket</em>
-            </div>
-            <div className="poster-photo">
-              <div className="photo-sky" />
-              <div className="photo-compact"><i/><b/></div>
-              <div className="photo-lip"><i/><b/></div>
-              <span className="photo-spark p-spark-one">✦</span>
-              <span className="photo-spark p-spark-two">✧</span>
-              <small>today's lucky color</small>
-            </div>
-            <div className="poster-note">
-              <span>small enough to carry</span>
-              <span>special enough to keep</span>
-            </div>
-            <span className="poster-number">No. 08</span>
-            <span className="poster-heart">♡</span>
+        <motion.div
+          className="hero-visual"
+          variants={heroVisualIn}
+          initial={initialHeroState}
+          animate="visible"
+        >
+          <div className="hero-visual-float">
+            <HeroLuxuryStillLife/>
           </div>
-          <div className="doodle-sticker doodle-rabbit" aria-hidden="true">
-            <i/><b/><span>LUCKY!</span>
-          </div>
-          <div className="doodle-sticker doodle-flower">✿</div>
-          <div className="doodle-sticker doodle-bow">୨୧</div>
-          <div className="doodle-sticker doodle-fish"><i/><span>glow</span></div>
-          <div className="poster-swatch"><i/><i/><i/><span>pick your charm</span></div>
-          <div className="scrap-spark scrap-s1">✦</div>
-          <div className="scrap-spark scrap-s2">♡</div>
-          <div className="scrap-spark scrap-s3">✧</div>
-        </div>
+        </motion.div>
       </section>
 
       <section className="feature-strip">
-        {features.map((item) => (
-          <div key={item.title}><span>{item.icon}</span><p><b>{item.title}</b><small>{item.text}</small></p></div>
+        {features.map((item, index) => (
+          <div key={item.title}><span className={`feature-symbol feature-symbol-${index + 1}`} aria-hidden="true" /><p><b>{item.title}</b><small>{item.text}</small></p></div>
         ))}
       </section>
 
@@ -211,7 +296,7 @@ function OptionCard({ item, onClick, kind }) {
   }
   return (
     <button className="option-card illustrated-option" onClick={() => onClick(item.id)}>
-      <span className="option-emoji">{item.icon}</span>
+      <span className={`option-doodle option-doodle-${kind}-${item.id}`} aria-hidden="true"><i/><b/><em/></span>
       <span><b>{item.name}</b><small>{item.note}</small></span>
       <i className="select-dot"><Icon name="arrow" size={16}/></i>
     </button>
@@ -233,7 +318,7 @@ function SelectionPage({ type, title, titleLines, subtitle, items, currentStep, 
       <div className={`options-grid ${type}`}>
         {items.map((item) => <OptionCard key={item.id} item={item} onClick={onSelect} kind={type} />)}
       </div>
-      <p className="privacy-note">🔒 你的选择仅用于生成本次推荐，我们不会保存个人信息</p>
+      <p className="privacy-note"><span aria-hidden="true">⌁</span> 你的选择仅用于生成本次推荐，我们不会保存个人信息</p>
     </div>
   );
 }
@@ -500,6 +585,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <div className="ambient ambient-one"/><div className="ambient ambient-two"/>
+      <DecorativeFrame/>
       <AppHeader page={page} navigate={navigate}/>
       <main>
         {page === 'home' && <HomePage navigate={navigate}/>}

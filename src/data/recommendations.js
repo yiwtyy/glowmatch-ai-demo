@@ -9,24 +9,24 @@ export const skinTones = [
 ];
 
 export const makeupStyles = [
-  { id: 'commute', name: '日常通勤妆', icon: '☕', note: '干净自然，适合上课、上班和面试' },
-  { id: 'korean', name: '韩系清透妆', icon: '💧', note: '清透水光感，像天生好皮肤' },
-  { id: 'sweet', name: '甜妹妆', icon: '🍑', note: '提升气色，妆面柔和有亲和力' },
-  { id: 'soft', name: '纯欲妆', icon: '🫧', note: '柔雾与微光平衡，自然又精致' },
-  { id: 'mood', name: '氛围感妆容', icon: '🌹', note: '适合拍照，强调色彩和整体氛围' },
-  { id: 'chinese', name: '新中式妆容', icon: '🪭', note: '红棕哑光，轮廓利落又含蓄' },
-  { id: 'western', name: '欧美感妆容', icon: '✨', note: '强调轮廓、显色度与高对比' },
+  { id: 'commute', name: '日常通勤妆', note: '干净自然，适合上课、上班和面试' },
+  { id: 'korean', name: '韩系清透妆', note: '清透水光感，像天生好皮肤' },
+  { id: 'sweet', name: '甜妹妆', note: '提升气色，妆面柔和有亲和力' },
+  { id: 'soft', name: '纯欲妆', note: '柔雾与微光平衡，自然又精致' },
+  { id: 'mood', name: '氛围感妆容', note: '适合拍照，强调色彩和整体氛围' },
+  { id: 'chinese', name: '新中式妆容', note: '红棕哑光，轮廓利落又含蓄' },
+  { id: 'western', name: '欧美感妆容', note: '强调轮廓、显色度与高对比' },
 ];
 
 export const scenarios = [
-  { id: 'daily', name: '日常出门', icon: '🌤', note: '轻松、快速、不费力' },
-  { id: 'commute', name: '上课 / 通勤', icon: '👜', note: '持妆自然，新手不容易出错' },
-  { id: 'interview', name: '面试', icon: '📄', note: '干净得体，低攻击性' },
-  { id: 'date', name: '约会', icon: '💌', note: '温柔显气色，拉近距离感' },
-  { id: 'party', name: '聚会', icon: '🥂', note: '更有记忆点，灯光下也出彩' },
-  { id: 'photo', name: '拍照', icon: '📷', note: '提升显色度，镜头里更立体' },
-  { id: 'spring', name: '春夏清透妆', icon: '🌷', note: '轻盈透气，色彩鲜活' },
-  { id: 'autumn', name: '秋冬氛围妆', icon: '🍂', note: '温暖浓郁，自带故事感' },
+  { id: 'daily', name: '日常出门', note: '轻松、快速、不费力' },
+  { id: 'commute', name: '上课 / 通勤', note: '持妆自然，新手不容易出错' },
+  { id: 'interview', name: '面试', note: '干净得体，低攻击性' },
+  { id: 'date', name: '约会', note: '温柔显气色，拉近距离感' },
+  { id: 'party', name: '聚会', note: '更有记忆点，灯光下也出彩' },
+  { id: 'photo', name: '拍照', note: '提升显色度，镜头里更立体' },
+  { id: 'spring', name: '春夏清透妆', note: '轻盈透气，色彩鲜活' },
+  { id: 'autumn', name: '秋冬氛围妆', note: '温暖浓郁，自带故事感' },
 ];
 
 export const guides = [
